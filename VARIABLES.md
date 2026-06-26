@@ -49,6 +49,7 @@
 | `{{DB_HOST_ENV}}` | yml `${VAR:...}` in datasource URL | `grep -oE '\$\{[A-Z_]+' datasource` | `DB_HOST` | AGENTS.md Current State, environment-variables |
 | `{{DDL_PATH}}` | location of full DDL script | `find . -name "init.sql"` | `db/init.sql` | AGENTS.md, database-schema |
 | `{{DB_CHARSET}}` | `init.sql` `CHARSET=` or `COLLATE=` | `grep -i charset init.sql` | `utf8mb4_unicode_ci` | AGENTS.md Database Schema, database-schema |
+| `{{DATABASE_TABLES}}` | full DDL or entity `@TableName` scan | `grep -r "@TableName" **/entity/` or read DDL | `CREATE TABLE ...` blocks | database-schema.md |
 
 ### Object Storage / Cache / External Services
 
@@ -101,6 +102,7 @@
 | `{{CONFIG_PROPS}}` | `**/config/*Properties.java` | `find . -path "*/config/*Properties.java"` | `MinioProperties, StatProperties...` | AGENTS.md Source file map |
 | `{{INFRA_SERVICES}}` | infra classes (minio/redis/http) | `find . -path "*/minio/*.java" -o -path "*/redis/*.java"` | `MinioService, RedisService, RemoteHttpClient` | AGENTS.md Source file map |
 | `{{COMMON_CLASSES}}` | `**/common/**/*.java` key classes | `find . -path "*/common/**/*.java"` | `R, ResultCode, BizException, GlobalExceptionHandler` | AGENTS.md Source file map |
+| `{{SECURITY_CLASSES}}` | `**/security/*.java` or `**/config/*Security*.java` | `find . -path "*/security/*.java" -o -path "*/config/*Security*.java"` | `SecurityConfig, JwtAuthConverter` | AGENTS.md Source file map |
 
 ### Domain-Specific (HIGH manual input required)
 
@@ -112,8 +114,14 @@
 | `{{PROTECTED_ENUMS}}` | `**/enums/*.java` | `find . -path "*/enums/*.java"` | `SubmissionStatus, LsoCode` | restricted-zone |
 | `{{ENUM_VALUES}}` | each enum's constants | `grep -A20 "enum" **/enums/*.java` | `Draft, Generated, Validated...` | restricted-zone, code-conventions |
 | `{{STATUS_MACHINE}}` | enum + transition logic | manual analysis | (ASCII diagram + classification) | code-conventions §9 |
+| `{{STATUS_ENUM_CLASS}}` | status enum class name | `find . -path "*/enums/*Status*.java"` | `SubmissionStatus` | code-conventions.md §9 |
+| `{{STATUS_ENUM_CLASSIFICATION}}` | classification of status values | manual (business rules) | `Normal: Draft, Active; Terminal: Cancelled, Archived` | code-conventions.md §9 |
+| `{{STATUS_MACHINE_TITLE}}` | section heading for status machine | derived from STATUS_ENUM_CLASS | `Submission Status Machine` | code-conventions.md §9 |
 | `{{BUSINESS_RULES}}` | business-specific conventions | manual | `X-Lso-Code header authoritative...` | code-conventions §10+ |
+| `{{BUSINESS_RULE_TITLE}}` | title for project-specific convention section | manual (business domain) | `Region Context (LSO Code)` | code-conventions.md §10 |
 | `{{DATA_INTEGRITY_RULES}}` | industry-standard derived | manual | `submission_no must never be regenerated...` | restricted-zone Data Integrity |
+| `{{API_CONTRACT_RULES}}` | API stability & versioning policy | manual (architect input) | `Base path /api/v1/; never remove a published field` | restricted-zone.md |
+| `{{RESTRICTED_ZONE_STANDARDS}}` | referenced industry standards | manual (compliance/architect) | `ISO 27001 A.14.2.6, FCSC Secure SDLC §5.3` | restricted-zone.md |
 | `{{KNOWN_STUBS}}` | `grep -r "TODO\|FIXME\|stub"` in source | `grep -rn "TODO\|stub" --include="*.java"` | `callExternalProcessAndPublish()...` | AGENTS.md Known stubs |
 
 ### Environment Variables Table
@@ -163,6 +171,10 @@ list them in the final report:
 - `{{PROTECTED_TABLE_REASONS}}` — why each table is protected (business + standard ref)
 - `{{DATA_INTEGRITY_RULES}}` — industry-standard-derived constraints
 - `{{STATUS_MACHINE}}` — state transitions (enum values are auto, transitions are manual)
+- `{{STATUS_ENUM_CLASSIFICATION}}` — classification of status values (business rules)
 - `{{BUSINESS_RULES}}` — project-specific conventions beyond generic Spring Boot patterns
+- `{{BUSINESS_RULE_TITLE}}` — title for project-specific convention section (domain knowledge)
+- `{{API_CONTRACT_RULES}}` — API stability and versioning policy (architect input)
+- `{{RESTRICTED_ZONE_STANDARDS}}` — referenced industry standards (compliance/architect)
 - `{{KNOWN_STUBS}}` — requires reading TODO comments and understanding intent
 - `{{ADR_INDEX}}` content — decision rationale cannot be inferred from code alone
